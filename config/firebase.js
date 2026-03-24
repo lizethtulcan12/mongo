@@ -1,24 +1,16 @@
 // backend/config/firebase.js
 
 const admin = require('firebase-admin');
-const path = require('path');  // ✅ Agregar esto
-const fs = require('fs');      // ✅ Agregar esto
 
-// ✅ 1. PRIMERO: Definir la ruta del archivo
-const serviceAccountPath = path.join(
-  __dirname, 
-  process.env.FIREBASE_SERVICE_ACCOUNT_PATH || '../config/firebase-service-account.json'
-);
-
-// ✅ 2. SEGUNDO: Leer y parsear el JSON (ahora que serviceAccountPath ya existe)
-const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
-
-// ✅ 3. TERCERO: Inicializar Firebase Admin
+// ✅ OPCIÓN 1: Usar variables de entorno (RECOMENDADO)
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
+  credential: admin.credential.cert({
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n')
+  })
 });
 
-// ✅ Función para verificar tokens
 const verifyToken = async (token) => {
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
